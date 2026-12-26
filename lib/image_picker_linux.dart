@@ -44,7 +44,7 @@ class ImagePickerLinux extends CameraDelegatingImagePickerPlatform {
       ),
     );
     if (file != null) {
-      return PickedFile(file.path);
+      return PickedFile((file as FileSystemXFile).path);
     }
     return null;
   }
@@ -63,7 +63,7 @@ class ImagePickerLinux extends CameraDelegatingImagePickerPlatform {
       maxDuration: maxDuration,
     );
     if (file != null) {
-      return PickedFile(file.path);
+      return PickedFile((file as FileSystemXFile).path);
     }
     return null;
   }

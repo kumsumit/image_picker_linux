@@ -2,6 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+import 'package:cross_file_io/cross_file_io.dart';
 import 'package:file_selector_platform_interface/file_selector_platform_interface.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker_linux/image_picker_linux.dart';
@@ -12,7 +13,13 @@ import 'package:mockito/mockito.dart';
 import 'image_picker_linux_test.mocks.dart';
 
 @GenerateMocks(<Type>[FileSelectorPlatform])
+/// Every [XFile] these tests deal with is backed by the file system.
+extension on XFile {
+  String get path => (this as FileSystemXFile).path;
+}
+
 void main() {
+  CrossFileIO.registerWith();
   TestWidgetsFlutterBinding.ensureInitialized();
 
   // Returns the captured type groups from a mock call result, assuming that
@@ -87,22 +94,21 @@ void main() {
 
     test('getImageFromSource calls delegate when source is camera', () async {
       const fakePath = '/tmp/foo';
-      plugin.cameraDelegate = FakeCameraDelegate(result: XFile(fakePath));
+      plugin.cameraDelegate = FakeCameraDelegate(
+        result: FileSystemXFile(fakePath),
+      );
       expect(
         (await plugin.getImageFromSource(source: ImageSource.camera))!.path,
         fakePath,
       );
     });
 
-    test(
-      'getImageFromSource throws StateError when source is camera with no delegate',
-      () async {
-        await expectLater(
-          plugin.getImageFromSource(source: ImageSource.camera),
-          throwsStateError,
-        );
-      },
-    );
+    test('getImageFromSource throws StateError when source is camera with no delegate', () async {
+      await expectLater(
+        plugin.getImageFromSource(source: ImageSource.camera),
+        throwsStateError,
+      );
+    });
 
     test('getMultiImage passes the accepted type groups correctly', () async {
       await plugin.getMultiImage();
@@ -141,7 +147,9 @@ void main() {
 
     test('getVideo calls delegate when source is camera', () async {
       const fakePath = '/tmp/foo';
-      plugin.cameraDelegate = FakeCameraDelegate(result: XFile(fakePath));
+      plugin.cameraDelegate = FakeCameraDelegate(
+        result: FileSystemXFile(fakePath),
+      );
       expect(
         (await plugin.getVideo(source: ImageSource.camera))!.path,
         fakePath,

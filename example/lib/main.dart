@@ -60,7 +60,9 @@ class _MyHomePageState extends State<MyHomePage> {
   Future<void> _playVideo(XFile? file) async {
     if (file != null && mounted) {
       await _disposeVideoController();
-      final controller = VideoPlayerController.file(File(file.path));
+      final controller = VideoPlayerController.file(
+        File((file as FileSystemXFile).path),
+      );
       _controller = controller;
       await controller.setVolume(1.0);
       await controller.initialize();
@@ -245,19 +247,23 @@ class _MyHomePageState extends State<MyHomePage> {
           key: UniqueKey(),
           itemBuilder: (BuildContext context, int index) {
             final XFile image = _mediaFileList![index];
-            final String? mime = lookupMimeType(_mediaFileList![index].path);
+            final String? mime = lookupMimeType(
+              (_mediaFileList![index] as FileSystemXFile).path,
+            );
             return Column(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
                 Text(
-                  image.name,
+                  Uri.parse(image.uri).pathSegments.last,
                   key: const Key('image_picker_example_picked_image_name'),
                 ),
                 Semantics(
                   label: 'image_picker_example_picked_image',
                   child: mime == null || mime.startsWith('image/')
                       ? Image.file(
-                          File(_mediaFileList![index].path),
+                          File(
+                            (_mediaFileList![index] as FileSystemXFile).path,
+                          ),
                           errorBuilder:
                               (
                                 BuildContext context,
@@ -294,7 +300,7 @@ class _MyHomePageState extends State<MyHomePage> {
 
   Widget _buildInlineVideoPlayer(int index) {
     final controller = VideoPlayerController.file(
-      File(_mediaFileList![index].path),
+      File((_mediaFileList![index] as FileSystemXFile).path),
     );
     controller.setVolume(1.0);
     controller.initialize();
@@ -537,8 +543,11 @@ class _MyHomePageState extends State<MyHomePage> {
   }
 }
 
-typedef OnPickImageCallback =
-    void Function(double? maxWidth, double? maxHeight, int? quality);
+typedef OnPickImageCallback = void Function(
+  double? maxWidth,
+  double? maxHeight,
+  int? quality,
+);
 
 class AspectRatioVideo extends StatefulWidget {
   const AspectRatioVideo(this.controller, {super.key});
